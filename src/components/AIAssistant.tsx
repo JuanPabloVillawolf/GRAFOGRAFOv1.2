@@ -4,6 +4,7 @@ import { Sale, Product } from '../types';
 import { Send, Sparkles, User, Bot, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import ReactMarkdown from 'react-markdown';
+import { business } from '../config/business';
 
 interface AIAssistantProps {
   sales: Sale[];
@@ -20,7 +21,7 @@ export function AIAssistant({ sales, products }: AIAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([
     { 
       role: 'bot', 
-      content: 'Hola 👋 Soy tu asistente de Pánceas. Puedo ayudarte a analizar tus ventas, revisar el inventario o darte ideas para eventos culturales. ¿En qué puedo apoyarte hoy?',
+      content: `Hola 👋 Soy tu asistente de ${business.name}. Puedo ayudarte a analizar tus ventas, revisar el inventario o darte ideas para eventos culturales. ¿En qué puedo apoyarte hoy?`,
       timestamp: new Date() 
     }
   ]);
@@ -46,7 +47,7 @@ export function AIAssistant({ sales, products }: AIAssistantProps) {
       const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
       
       const context = `
-        Eres el asistente inteligente de "Pánceas", una librería-cafetería.
+        Eres el asistente inteligente de "${business.name}", una ${business.businessType}.
         Datos actuales:
         - Ventas hoy: ${sales.length} transacciones, Total: $${sales.reduce((acc, s) => acc + s.amount + (s.amount2 || 0) + (s.amount3 || 0), 0)}
         - Inventario: ${products.length} productos registrados.
@@ -87,10 +88,10 @@ export function AIAssistant({ sales, products }: AIAssistantProps) {
   };
 
   return (
-    <div className="max-w-3xl mx-auto h-[calc(100vh-200px)] flex flex-col bg-white rounded-2xl border border-parchment overflow-hidden shadow-sm">
+    <div className="max-w-3xl mx-auto h-[75vh] max-h-[calc(100dvh-8rem)] flex flex-col bg-white rounded-2xl border border-parchment overflow-hidden shadow-sm">
       <div className="px-6 py-4 border-b border-parchment bg-cream/30 flex items-center gap-2">
         <Sparkles size={18} className="text-gold" />
-        <h3 className="font-serif text-base text-espresso">Asistente Pánceas</h3>
+        <h3 className="font-serif text-base text-espresso">Asistente {business.name}</h3>
       </div>
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-6">

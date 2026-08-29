@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { LayoutDashboard, ShoppingCart, Package, Receipt, Coffee, History, Users, ArrowDownCircle } from 'lucide-react';
+import { LayoutDashboard, ShoppingCart, Package, Receipt, Coffee, History, Users, ArrowDownCircle, X } from 'lucide-react';
 import { cn, getTodayMX } from '../lib/utils';
+import { business } from '../config/business';
 
 interface SidebarProps {
   activeView: string;
@@ -38,15 +39,16 @@ export function Sidebar({ activeView, setActiveView, currentUser, isOpen, onClos
       isOpen ? "translate-x-0" : "-translate-x-full"
     )}>
       <div className="p-8 border-b border-white/10 relative">
-        <button 
+        <button
           onClick={onClose}
           className="lg:hidden absolute right-4 top-4 text-dust hover:text-cream"
+          aria-label="Cerrar menú"
         >
-          <ArrowDownCircle className="rotate-90" size={24} />
+          <X size={24} />
         </button>
         <div className="font-serif text-3xl text-cream tracking-wide flex items-center gap-3">
           <Coffee size={28} className="text-gold" />
-          Grafógrafo
+          {business.name}
         </div>
         <div className="text-[12px] text-dust tracking-[0.15em] uppercase mt-2 font-medium">
           Punto de Venta
@@ -82,7 +84,7 @@ export function Sidebar({ activeView, setActiveView, currentUser, isOpen, onClos
         ))}
       </nav>
 
-      <div className="p-8 border-t border-white/10 text-dust text-[13px] bg-black/10 space-y-4">
+      <div className="p-8 border-t border-white/10 text-dust text-[13px] bg-espresso/20 space-y-4">
         {currentUser && (
           <div className="flex items-center gap-3 pb-4 border-b border-white/5">
             <div className="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center text-gold shrink-0">
@@ -95,10 +97,10 @@ export function Sidebar({ activeView, setActiveView, currentUser, isOpen, onClos
           </div>
         )}
         <div>
-          <div className="capitalize font-medium text-white/50">{now.toLocaleDateString('es-MX', { weekday: 'long', timeZone: 'America/Tijuana' })}</div>
+          <div className="capitalize font-medium text-white/50">{now.toLocaleDateString(business.locale, { weekday: 'long', timeZone: business.timezone })}</div>
           <div className="text-white/30 text-sm mt-1">
-            {now.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Tijuana' })}
-            <span className="ml-2 opacity-50 uppercase text-[9px] tracking-tighter">TJ</span>
+            {now.toLocaleDateString(business.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: business.timezone })}
+            <span className="ml-2 opacity-50 uppercase text-[9px] tracking-tighter">{business.locationShort}</span>
           </div>
         </div>
       </div>

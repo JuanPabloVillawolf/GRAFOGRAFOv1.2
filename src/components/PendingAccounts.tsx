@@ -3,6 +3,7 @@ import { PendingAccount } from '../types';
 import { formatCurrency, cn } from '../lib/utils';
 import { Users, Clock, ChevronRight, X, CreditCard, Plus, Minus, ChevronDown, Wallet, Landmark, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { business } from '../config/business';
 
 interface PendingAccountsProps {
   accounts: PendingAccount[];
@@ -19,7 +20,7 @@ export function PendingAccounts({ accounts, users, onDeleteAccount, onPayAccount
   const [showUserSelection, setShowUserSelection] = useState(false);
   const [pendingPaymentAccount, setPendingPaymentAccount] = useState<PendingAccount | null>(null);
 
-  const paymentMethods = ['Efectivo', 'Tarjeta', 'Transferencia', 'Gratis'];
+  const paymentMethods = [...business.paymentMethods, 'Gratis'];
 
   const accountTotal = useMemo(() => {
     if (!pendingPaymentAccount) return 0;
@@ -173,7 +174,7 @@ export function PendingAccounts({ accounts, users, onDeleteAccount, onPayAccount
                                   <span className="font-medium text-espresso">{p.method}</span>
                                   <span className="text-[9px] text-dust italic">{p.timestamp}</span>
                                 </div>
-                                <span className="font-bold text-green-600">-{formatCurrency(p.amount)}</span>
+                                <span className="font-bold text-positive">-{formatCurrency(p.amount)}</span>
                               </div>
                             ))}
                           </div>
@@ -238,12 +239,12 @@ export function PendingAccounts({ accounts, users, onDeleteAccount, onPayAccount
       {/* Checkout Modal (User Selection + Multi Payment) */}
       <AnimatePresence>
         {showUserSelection && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-espresso/40 backdrop-blur-sm">
             <motion.div 
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-parchment flex flex-col md:flex-row"
+              className="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-parchment flex flex-col md:flex-row"
             >
               {/* Payment Info Section */}
               <div className="flex-1 border-b md:border-b-0 md:border-r border-mist flex flex-col">
@@ -261,8 +262,8 @@ export function PendingAccounts({ accounts, users, onDeleteAccount, onPayAccount
                     </div>
                     {remainingBalance > 0 && (
                       <div className="text-right">
-                        <div className="text-[10px] font-bold text-red-500 uppercase tracking-widest">Por Cobrar</div>
-                        <div className="text-lg font-bold text-red-500">{formatCurrency(remainingBalance)}</div>
+                        <div className="text-[10px] font-bold text-negative uppercase tracking-widest">Por Cobrar</div>
+                        <div className="text-lg font-bold text-negative">{formatCurrency(remainingBalance)}</div>
                       </div>
                     )}
                   </div>
@@ -288,7 +289,7 @@ export function PendingAccounts({ accounts, users, onDeleteAccount, onPayAccount
                           </div>
                           <button 
                             onClick={() => removePayment(idx)}
-                            className="p-2 text-red-300 hover:text-red-500 transition-colors mt-4"
+                            className="p-2 text-negative/60 hover:text-negative transition-colors mt-4"
                           >
                             <X size={16} />
                           </button>
@@ -302,7 +303,7 @@ export function PendingAccounts({ accounts, users, onDeleteAccount, onPayAccount
                           {currentPayments.length === 0 ? 'Selecciona Método de Pago' : 'Dividir con otro método'}
                         </div>
                         <div className="grid grid-cols-3 gap-2">
-                          {['Efectivo', 'Tarjeta', 'Transferencia'].map(m => (
+                          {business.paymentMethods.map(m => (
                             <button
                               key={m}
                               onClick={() => addPayment(m)}
@@ -372,7 +373,7 @@ export function PendingAccounts({ accounts, users, onDeleteAccount, onPayAccount
 
                 <div className="p-5 bg-white border-t border-mist flex flex-col gap-2">
                   {!isProcessing && currentPayments.reduce((sum, p) => sum + p.amount, 0) <= 0.01 && (
-                    <div className="text-[10px] font-bold text-red-500 text-center uppercase tracking-widest animate-pulse">
+                    <div className="text-[10px] font-bold text-negative text-center uppercase tracking-widest animate-pulse">
                       Ingresa un monto para cobrar
                     </div>
                   )}

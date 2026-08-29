@@ -36,6 +36,8 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { getCategoryStyle, getProductIcon } from '../config/categoryIcons';
+import { business } from '../config/business';
 
 interface CartItem {
   product: Product;
@@ -100,7 +102,7 @@ function CartView({
     <div className={cn(
       "bg-white flex flex-col h-full shadow-xl shadow-espresso/5 transition-all duration-300",
       !isMobile && "border border-mist/40 rounded-[2rem] lg:sticky lg:top-24 lg:max-h-[calc(100vh-120px)]",
-      isMobile && "rounded-t-[2.5rem] lg:rounded-b-[2.5rem]"
+      isMobile && "rounded-t-[2.5rem] lg:rounded-b-[2.5rem] max-h-[85vh] lg:max-h-none"
     )}>
       <div className="p-5 lg:p-6 border-b border-mist bg-cream/10 shrink-0">
         <div className="flex items-center justify-between">
@@ -158,7 +160,7 @@ function CartView({
                     </div>
                     <button 
                       onClick={() => removeFromCart(item.product.id)}
-                      className="w-8 h-8 flex items-center justify-center text-red-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all shrink-0"
+                      className="w-8 h-8 flex items-center justify-center text-negative/60 hover:text-negative hover:bg-negative/10 rounded-lg transition-all shrink-0"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -289,115 +291,6 @@ function CartView({
   );
 }
 
-const CATEGORY_STYLES: Record<string, { icon: any, color: string, bg: string, border: string, text: string }> = {
-  'Libros': { icon: Library, color: 'bg-dust/10', bg: 'bg-bark/5', border: 'border-bark/10', text: 'text-dust' },
-  'Books': { icon: Library, color: 'bg-dust/10', bg: 'bg-bark/5', border: 'border-bark/10', text: 'text-dust' },
-  'Librería': { icon: Library, color: 'bg-dust/10', bg: 'bg-bark/5', border: 'border-bark/10', text: 'text-dust' },
-  'Café': { icon: Coffee, color: 'bg-dust/10', bg: 'bg-espresso/5', border: 'border-espresso/10', text: 'text-dust' },
-  'Coffee': { icon: Coffee, color: 'bg-dust/10', bg: 'bg-espresso/5', border: 'border-espresso/10', text: 'text-dust' },
-  'Bebidas': { icon: CupSoda, color: 'bg-dust/10', bg: 'bg-terra/5', border: 'border-terra/10', text: 'text-dust' },
-  'Drinks': { icon: CupSoda, color: 'bg-dust/10', bg: 'bg-terra/5', border: 'border-terra/10', text: 'text-dust' },
-  'Nieve': { icon: IceCream, color: 'bg-dust/10', bg: 'bg-sage/5', border: 'border-sage/10', text: 'text-dust' },
-  'Ice Cream': { icon: IceCream, color: 'bg-dust/10', bg: 'bg-sage/5', border: 'border-sage/10', text: 'text-dust' },
-  'Helados': { icon: IceCream, color: 'bg-dust/10', bg: 'bg-sage/5', border: 'border-sage/10', text: 'text-dust' },
-  'Snacks': { icon: Cookie, color: 'bg-dust/10', bg: 'bg-bark/5', border: 'border-bark/10', text: 'text-dust' },
-  'Cookies': { icon: Cookie, color: 'bg-dust/10', bg: 'bg-bark/5', border: 'border-bark/10', text: 'text-dust' },
-  'Alimentos': { icon: Utensils, color: 'bg-dust/10', bg: 'bg-terra/5', border: 'border-terra/10', text: 'text-dust' },
-  'Food': { icon: Utensils, color: 'bg-dust/10', bg: 'bg-terra/5', border: 'border-terra/10', text: 'text-dust' },
-  'Accesorios': { icon: ShoppingBag, color: 'bg-dust/10', bg: 'bg-dust/5', border: 'border-dust/10', text: 'text-dust' },
-  'Regalos': { icon: ShoppingBag, color: 'bg-dust/10', bg: 'bg-dust/5', border: 'border-dust/10', text: 'text-dust' },
-  'Gifts': { icon: ShoppingBag, color: 'bg-dust/10', bg: 'bg-dust/5', border: 'border-dust/10', text: 'text-dust' },
-  'Bazar': { icon: ShoppingBag, color: 'bg-dust/10', bg: 'bg-dust/5', border: 'border-dust/10', text: 'text-dust' },
-  'Eventos': { icon: Ticket, color: 'bg-dust/10', bg: 'bg-gold/5', border: 'border-gold/10', text: 'text-dust' },
-  'Events': { icon: Ticket, color: 'bg-dust/10', bg: 'bg-gold/5', border: 'border-gold/10', text: 'text-dust' },
-  'Vinos': { icon: Wine, color: 'bg-dust/10', bg: 'bg-terra/5', border: 'border-terra/10', text: 'text-dust' },
-  'Wine': { icon: Wine, color: 'bg-dust/10', bg: 'bg-terra/5', border: 'border-terra/10', text: 'text-dust' },
-  'Otros': { icon: Sparkles, color: 'bg-dust/10', bg: 'bg-dust/5', border: 'border-dust/10', text: 'text-dust' },
-  'Other': { icon: Sparkles, color: 'bg-dust/10', bg: 'bg-dust/5', border: 'border-dust/10', text: 'text-dust' },
-};
-
-const ICON_MAP: Record<string, any> = {
-  'library': Library,
-  'librería': Library,
-  'book': BookOpen,
-  'books': BookOpen,
-  'libro': BookOpen,
-  'libros': BookOpen,
-  'coffee': Coffee,
-  'cafe': Coffee,
-  'café': Coffee,
-  'taza': Coffee,
-  'chai': Coffee,
-  'té': Coffee,
-  'te': Coffee,
-  'drink': GlassWater,
-  'drinks': GlassWater,
-  'bebida': GlassWater,
-  'bebidas': GlassWater,
-  'vaso': GlassWater,
-  'cup': GlassWater,
-  'copa': GlassWater,
-  'soda': CupSoda,
-  'refresco': CupSoda,
-  'popote': CupSoda,
-  'ice-cream': IceCream,
-  'icecream': IceCream,
-  'nieve': IceCream,
-  'helado': IceCream,
-  'postre': IceCream,
-  'shopping': ShoppingBag,
-  'bag': ShoppingBag,
-  'bolsa': ShoppingBag,
-  'merch': ShoppingBag,
-  'cookie': Cookie,
-  'cookies': Cookie,
-  'snack': Cookie,
-  'snacks': Cookie,
-  'panadería': Cookie,
-  'galleta': Cookie,
-  'bread': Cookie,
-  'pan': Cookie,
-  'food': Utensils,
-  'alimento': Utensils,
-  'alimentos': Utensils,
-  'comida': Utensils,
-  'plato': Utensils,
-  'utensils': Utensils,
-  'gift': Gift,
-  'regalo': Gift,
-  'regalos': Gift,
-  'bazar': ShoppingBag,
-  'detalle': Gift,
-  'ticket': Ticket,
-  'event': Ticket,
-  'evento': Ticket,
-  'bolete': Ticket,
-  'entrada': Ticket,
-  'wine': Wine,
-  'vino': Wine,
-  'vinos': Wine,
-  'alcohol': Wine,
-  'beer': Beer,
-  'cerveza': Beer,
-  'sparkles': Sparkles,
-  'otros': Sparkles,
-  'otro': Sparkles,
-  'estrella': Sparkles,
-};
-
-const getCategoryStyle = (cat: string) => {
-  const normalized = cat.trim().toLowerCase();
-  const key = Object.keys(CATEGORY_STYLES).find(k => k.toLowerCase() === normalized);
-  return CATEGORY_STYLES[key || 'Otros'];
-};
-
-const getProductIcon = (iconName: string | undefined, category: string) => {
-  if (iconName) {
-    const normalized = iconName.trim().toLowerCase();
-    if (ICON_MAP[normalized]) return ICON_MAP[normalized];
-  }
-  return getCategoryStyle(category).icon;
-};
 
 const generateId = () => {
   try {
@@ -966,6 +859,7 @@ export function SalesPOS({
         <div className={cn(
           "w-full lg:col-span-2",
           "fixed inset-x-4 bottom-4 z-40 lg:static lg:inset-auto lg:z-auto",
+          "max-h-[85vh] lg:max-h-none",
           showMobileCart ? "translate-y-0" : "translate-y-[calc(100%+20px)] lg:translate-y-0"
         )}>
           <CartView 
@@ -1009,7 +903,7 @@ export function SalesPOS({
       <AnimatePresence>
         {showCustomModal && (
           <div 
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20 backdrop-blur-sm cursor-pointer"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-espresso/30 backdrop-blur-sm cursor-pointer"
             onClick={() => setShowCustomModal(false)}
           >
             <motion.div 
@@ -1085,7 +979,7 @@ export function SalesPOS({
       <AnimatePresence>
         {showCategoryModal && selectedCategoryName && (
           <div 
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm cursor-pointer"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-espresso/40 backdrop-blur-sm cursor-pointer"
             onClick={() => setShowCategoryModal(false)}
           >
             <motion.div 
@@ -1213,12 +1107,12 @@ export function SalesPOS({
       {/* Checkout Modal (User Selection + Multi Payment) */}
       <AnimatePresence>
         {showUserSelection && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-            <motion.div 
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-espresso/40 backdrop-blur-sm">
+            <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-parchment flex flex-col md:flex-row"
+              className="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-parchment flex flex-col md:flex-row"
             >
               {/* Payment Info Section */}
               <div className="flex-1 border-b md:border-b-0 md:border-r border-mist flex flex-col">
@@ -1236,8 +1130,8 @@ export function SalesPOS({
                     </div>
                     {remainingPaymentBalance > 0 && (
                       <div className="text-right">
-                        <div className="text-[10px] font-bold text-red-500 uppercase tracking-widest">Pendiente</div>
-                        <div className="text-lg font-bold text-red-500">{formatCurrency(remainingPaymentBalance)}</div>
+                        <div className="text-[10px] font-bold text-negative uppercase tracking-widest">Pendiente</div>
+                        <div className="text-lg font-bold text-negative">{formatCurrency(remainingPaymentBalance)}</div>
                       </div>
                     )}
                   </div>
@@ -1303,7 +1197,7 @@ export function SalesPOS({
                       </div>
                       
                       <div className="space-y-3">
-                        {['Efectivo', 'Tarjeta', 'Transferencia'].map((m) => {
+                        {business.paymentMethods.map((m) => {
                           const payment = currentSalesPayments.find(p => p.method === m);
                           const Icon = m === 'Efectivo' ? Wallet : m === 'Tarjeta' ? CreditCard : Landmark;
                           
@@ -1352,9 +1246,9 @@ export function SalesPOS({
                         })}
                       </div>
 
-                      {currentSalesPayments.some(p => !['Efectivo', 'Tarjeta', 'Transferencia', 'Gratis'].includes(p.method)) && (
+                      {currentSalesPayments.some(p => ![...business.paymentMethods, 'Gratis'].includes(p.method)) && (
                         <div className="pt-2">
-                           {currentSalesPayments.filter(p => !['Efectivo', 'Tarjeta', 'Transferencia', 'Gratis'].includes(p.method)).map((p, idx) => (
+                           {currentSalesPayments.filter(p => ![...business.paymentMethods, 'Gratis'].includes(p.method)).map((p, idx) => (
                              <div key={idx} className="flex items-center justify-between p-2 bg-terra/5 border border-terra/20 rounded-xl">
                                <span className="text-xs font-bold text-terra">{p.method}</span>
                                <span className="text-xs font-bold text-terra">{formatCurrency(p.amount)}</span>
@@ -1430,7 +1324,7 @@ export function SalesPOS({
 
                 <div className="p-5 bg-white border-t border-mist flex flex-col gap-2">
                   {remainingPaymentBalance > 0.01 && pendingCheckoutMethod !== 'Pendiente' && (
-                    <div className="text-[10px] font-bold text-red-500 text-center uppercase tracking-widest animate-pulse">
+                    <div className="text-[10px] font-bold text-negative text-center uppercase tracking-widest animate-pulse">
                       Cubre el total para finalizar
                     </div>
                   )}

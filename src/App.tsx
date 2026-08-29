@@ -10,9 +10,13 @@ import { Login } from './components/Login';
 import { CashFundModal } from './components/CashFundModal';
 import { Expenses } from './components/Expenses';
 import { Sale, Product, Event, InventoryMovement, PendingAccount, Expense, CashLog } from './types';
-import { Settings, RefreshCw, Menu } from 'lucide-react';
+import { Settings, RefreshCw, Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn, formatCurrency, getTodayMX } from './lib/utils';
+import { business } from './config/business';
+import { Modal } from './components/ui/Modal';
+import { Input } from './components/ui/Input';
+import { Button } from './components/ui/Button';
 
 const generateId = () => {
   try {
@@ -393,6 +397,7 @@ export default function App() {
     try {
       const now = new Date().toLocaleString('es-MX', { hour12: false, timeZone: 'America/Tijuana', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
       const batchSales: Sale[] = [];
+      const inventoryUpdates: any[] = [];
       let accountsToSync: PendingAccount[] = [];
       let pendingUpdateNeeded = false;
 
@@ -468,7 +473,7 @@ export default function App() {
           
           if (quantity !== 0) {
             setProducts(prev => prev.map(p => p.id === product.id ? { ...p, stock: p.stock - quantity } : p));
-            setMovements(prev => [{
+            const movement = {
               timestamp: now,
               productId: product.id,
               productName: product.name,
@@ -477,7 +482,10 @@ export default function App() {
               stockResult: product.stock - quantity, // Note: this might be slightly off in batch if multiple items same product
               notes: `Venta ID: ${newSale.id}`,
               username: transactionUsername
-            }, ...prev]);
+            };
+            setMovements(prev => [movement, ...prev]);
+            // Persist stock decrement + movement to Sheets (server only writes these if inventoryUpdates is sent)
+            inventoryUpdates.push(movement);
           }
         }
       }
@@ -495,10 +503,11 @@ export default function App() {
         const response = await fetch('/api/sheets/sales/batch', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ 
-            tokens: googleTokens, 
-            spreadsheetId: templateId, 
-            sales: batchSales
+          body: JSON.stringify({
+            tokens: googleTokens,
+            spreadsheetId: templateId,
+            sales: batchSales,
+            inventoryUpdates
           }),
         });
 
@@ -918,29 +927,23 @@ export default function App() {
     return (
       <>
         <Login onLogin={handleLogin} isLoading={isLoading} error={loginError} />
-        {showSettings && (
-          <div className="fixed inset-0 z-50 bg-espresso/40 backdrop-blur-sm flex items-center justify-center p-4">
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl border border-parchment"
-            >
+        <Modal open={showSettings} onClose={() => setShowSettings(false)} maxWidth="max-w-md" className="p-8">
               <div className="flex justify-between items-center mb-6">
                 <h2 className="font-serif text-xl text-espresso">Configuración de Google Sheets</h2>
-                <button onClick={() => setShowSettings(false)} className="text-dust hover:text-espresso">×</button>
+                <button onClick={() => setShowSettings(false)} aria-label="Cerrar" className="text-dust hover:text-espresso"><X size={18} /></button>
               </div>
               <p className="text-xs text-dust mb-6">Para validar usuarios, primero debes conectar tu hoja de cálculo.</p>
               <div className="space-y-4">
-                <button 
+                <button
                   onClick={handleGoogleAuth}
-                  className="w-full py-3 bg-white border border-mist rounded-xl text-sm font-medium hover:bg-parchment transition-colors flex items-center justify-center gap-3"
+                  className="w-full py-3 bg-surface border border-mist rounded-xl text-sm font-medium hover:bg-parchment transition-colors flex items-center justify-center gap-3"
                 >
                   <img src="https://www.google.com/favicon.ico" className="w-4 h-4" alt="Google" />
                   {googleTokens ? '✓ Conectado a Google' : 'Conectar con Google'}
                 </button>
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold text-dust uppercase tracking-wider ml-1">ID de la Hoja de Cálculo</label>
-                  <input 
+                  <Input
                     type="text"
                     value={templateId}
                     onChange={(e) => setTemplateId(e.target.value)}
@@ -949,20 +952,14 @@ export default function App() {
                       setTemplateId(cleanId);
                       localStorage.setItem('google_template_id', cleanId);
                     }}
-                    className="w-full bg-parchment/30 border border-mist rounded-xl py-3 px-4 text-sm outline-none focus:border-bark"
                     placeholder="Pega el ID o URL de tu Google Sheet"
                   />
                 </div>
-                <button 
-                  onClick={() => setShowSettings(false)}
-                  className="w-full py-3 bg-espresso text-cream rounded-xl text-sm font-bold uppercase tracking-widest hover:bg-bark transition-colors"
-                >
+                <Button onClick={() => setShowSettings(false)} className="w-full">
                   Guardar y Cerrar
-                </button>
+                </Button>
               </div>
-            </motion.div>
-          </div>
-        )}
+        </Modal>
       </>
     );
   }
@@ -994,7 +991,7 @@ export default function App() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setIsSidebarOpen(false)}
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 lg:hidden"
+            className="fixed inset-0 bg-espresso/40 backdrop-blur-sm z-40 lg:hidden"
           />
         )}
       </AnimatePresence>
@@ -1009,15 +1006,15 @@ export default function App() {
               <Menu size={24} />
             </button>
             <div>
-              <h1 className="font-serif text-lg lg:text-2xl text-espresso truncate max-w-[200px] lg:max-w-none">
-                {activeView === 'dashboard' ? 'Pero primero un cafe ... ☕' : 
-                 activeView === 'ventas' ? 'Registro de Ventas' : 
-                 activeView === 'gastos' ? 'Control de Gastos' : 
-                 activeView === 'registros' ? 'Registros de Ventas' : 
-                 activeView === 'registros_inventario' ? 'Registros de Inventario' : 
+              <h1 className="font-serif text-lg lg:text-2xl text-espresso truncate max-w-[60vw] lg:max-w-none">
+                {activeView === 'dashboard' ? business.tagline :
+                 activeView === 'ventas' ? 'Registro de Ventas' :
+                 activeView === 'gastos' ? 'Control de Gastos' :
+                 activeView === 'registros' ? 'Registros de Ventas' :
+                 activeView === 'registros_inventario' ? 'Registros de Inventario' :
                  activeView === 'cuentas' ? 'Cuentas Abiertas' : 'Inventario'}
               </h1>
-              <p className="hidden sm:block text-[10px] lg:text-xs text-dust mt-0.5 lg:mt-1">Resumen operativo del día · Tijuana, B.C.</p>
+              <p className="hidden sm:block text-[10px] lg:text-xs text-dust mt-0.5 lg:mt-1">Resumen operativo del día · {business.location}</p>
             </div>
           </div>
           
@@ -1054,7 +1051,7 @@ export default function App() {
             )}
             <button 
               onClick={handleLogout}
-              className="px-3 lg:px-4 py-1.5 lg:py-2 text-[10px] lg:text-xs font-medium border border-red-200 text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+              className="px-3 lg:px-4 py-1.5 lg:py-2 text-[10px] lg:text-xs font-medium border border-negative/40 text-negative rounded-lg hover:bg-negative/10 transition-colors"
             >
               <span className="hidden sm:inline">Cerrar Sesión</span>
               <span className="sm:hidden">Salir</span>
@@ -1128,15 +1125,7 @@ export default function App() {
         </div>
 
         {/* Settings Modal */}
-        <AnimatePresence>
-          {showSettings && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20 backdrop-blur-sm">
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
-              >
+        <Modal open={showSettings} onClose={() => setShowSettings(false)} maxWidth="max-w-md">
                 <div className="p-6 border-b border-mist">
                   <div className="flex items-center gap-2 mb-1">
                     <Settings className="text-bark" size={20} />
@@ -1154,7 +1143,7 @@ export default function App() {
                     </label>
                     <div className="flex gap-2">
                       <div className="relative flex-1">
-                        <input 
+                        <Input
                           type="text"
                           placeholder="Pega la URL o el ID aquí..."
                           value={templateId}
@@ -1162,17 +1151,18 @@ export default function App() {
                             setTemplateId(e.target.value);
                             setTestResult(null);
                           }}
-                          className="w-full bg-cream border border-mist rounded-xl py-3 px-4 pr-10 text-sm outline-none focus:border-bark transition-all shadow-inner"
+                          className="pr-10"
                         />
                         {templateId && (
-                          <button 
+                          <button
                             onClick={() => {
                               setTemplateId('');
                               setTestResult(null);
                             }}
+                            aria-label="Limpiar"
                             className="absolute right-3 top-1/2 -translate-y-1/2 text-dust hover:text-espresso"
                           >
-                            ×
+                            <X size={16} />
                           </button>
                         )}
                       </div>
@@ -1187,9 +1177,9 @@ export default function App() {
                     {testResult && (
                       <p className={cn(
                         "text-[10px] mt-2 font-medium flex items-center gap-1.5",
-                        testResult.success ? "text-green-600" : "text-red-500"
+                        testResult.success ? "text-positive" : "text-negative"
                       )}>
-                        <span className={cn("w-1.5 h-1.5 rounded-full", testResult.success ? "bg-green-500" : "bg-red-500")} />
+                        <span className={cn("w-1.5 h-1.5 rounded-full", testResult.success ? "bg-positive" : "bg-negative")} />
                         {testResult.message}
                       </p>
                     )}
@@ -1210,17 +1200,11 @@ export default function App() {
                   >
                     Cancelar
                   </button>
-                  <button 
-                    onClick={() => saveTemplateId(templateId)}
-                    className="px-6 py-2 text-xs font-medium bg-espresso text-cream rounded-lg hover:bg-bark transition-colors"
-                  >
+                  <Button onClick={() => saveTemplateId(templateId)} className="px-6 py-2 text-xs tracking-normal normal-case">
                     Guardar Configuración
-                  </button>
+                  </Button>
                 </div>
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
+        </Modal>
       </main>
     </div>
   );

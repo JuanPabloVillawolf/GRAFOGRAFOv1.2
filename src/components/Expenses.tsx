@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import { 
   Receipt, 
   Plus, 
@@ -14,10 +14,14 @@ import {
   PenTool,
   Wrench,
   Sparkles,
-  User
+  User,
+  X
 } from 'lucide-react';
 import { Expense } from '../types';
 import { cn, getTodayMX } from '../lib/utils';
+import { Button } from './ui/Button';
+import { Modal } from './ui/Modal';
+import { Input, Select, TextArea } from './ui/Input';
 
 interface ExpensesProps {
   expenses: Expense[];
@@ -37,14 +41,14 @@ export function Expenses({ expenses, onAddExpense, isLoading }: ExpensesProps) {
 
   const categories = ['General', 'Servicios', 'Comida', 'Papelería', 'Mantenimiento', 'Otros'];
 
-  // Colors aligned with Grafógrafo aesthetic
+  // Colores tomados de la paleta @theme
   const CATEGORY_COLORS: Record<string, string> = {
-    'General': '#5c544e', // Espresso/Bark
-    'Servicios': '#8c4b2f', // Terra
-    'Comida': '#a68b5c', // Gold
-    'Papelería': '#8c9c84', // Sage
-    'Mantenimiento': '#adaba6', // Dust
-    'Otros': '#403d39' // Ink
+    'General': '#8B6F47', // bark
+    'Servicios': '#C4622D', // terra
+    'Comida': '#D4A843', // gold
+    'Papelería': '#6B7B5E', // sage
+    'Mantenimiento': '#9E8E7A', // dust
+    'Otros': '#1A1A1A' // ink
   };
 
   const CATEGORY_ICONS: Record<string, any> = {
@@ -112,8 +116,8 @@ export function Expenses({ expenses, onAddExpense, isLoading }: ExpensesProps) {
       {/* Header & Stats */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center border border-red-100">
-            <Receipt className="text-red-500" size={24} />
+          <div className="w-12 h-12 bg-negative/5 rounded-2xl flex items-center justify-center border border-negative/20">
+            <Receipt className="text-negative" size={24} />
           </div>
           <div>
             <h2 className="font-serif text-2xl text-espresso">Gestión de Gastos</h2>
@@ -121,13 +125,10 @@ export function Expenses({ expenses, onAddExpense, isLoading }: ExpensesProps) {
           </div>
         </div>
 
-        <button 
-          onClick={() => setShowAddModal(true)}
-          className="flex items-center justify-center gap-2 px-6 py-3 bg-espresso text-cream rounded-xl text-sm font-bold uppercase tracking-widest hover:bg-bark transition-all shadow-lg shadow-espresso/10"
-        >
+        <Button onClick={() => setShowAddModal(true)}>
           <Plus size={18} />
           Registrar Gasto
-        </button>
+        </Button>
       </div>
 
       {/* Search & Filters */}
@@ -142,9 +143,9 @@ export function Expenses({ expenses, onAddExpense, isLoading }: ExpensesProps) {
             className="w-full bg-parchment/30 border border-mist rounded-xl py-2.5 pl-12 pr-4 text-sm outline-none focus:border-bark transition-colors"
           />
         </div>
-        <div className="flex items-center gap-3 px-4 py-2 bg-red-50 rounded-xl border border-red-100">
-          <span className="text-[10px] font-bold text-red-400 uppercase tracking-wider">Total Gastos:</span>
-          <span className="text-sm font-bold text-red-600">
+        <div className="flex items-center gap-3 px-4 py-2 bg-negative/5 rounded-xl border border-negative/20">
+          <span className="text-[10px] font-bold text-negative/70 uppercase tracking-wider">Total Gastos:</span>
+          <span className="text-sm font-bold text-negative">
             ${expenses.reduce((sum, e) => sum + e.amount, 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
           </span>
         </div>
@@ -235,7 +236,7 @@ export function Expenses({ expenses, onAddExpense, isLoading }: ExpensesProps) {
                                 </div>
                               </td>
                               <td className="px-6 py-4 text-right">
-                                <span className="text-sm font-bold text-red-600">
+                                <span className="text-sm font-bold text-negative">
                                   -${expense.amount.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                                 </span>
                               </td>
@@ -259,40 +260,32 @@ export function Expenses({ expenses, onAddExpense, isLoading }: ExpensesProps) {
       </div>
 
       {/* Add Expense Modal */}
-      <AnimatePresence>
-        {showAddModal && (
-          <div className="fixed inset-0 z-50 bg-espresso/40 backdrop-blur-sm flex items-center justify-center p-4">
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl border border-parchment"
-            >
+      <Modal open={showAddModal} onClose={() => setShowAddModal(false)} maxWidth="max-w-md" className="p-8">
               <div className="flex justify-between items-center mb-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center border border-red-100">
-                    <Receipt className="text-red-500" size={20} />
+                  <div className="w-10 h-10 bg-negative/5 rounded-xl flex items-center justify-center border border-negative/20">
+                    <Receipt className="text-negative" size={20} />
                   </div>
                   <h2 className="font-serif text-xl text-espresso">Nuevo Gasto</h2>
                 </div>
-                <button 
+                <button
                   onClick={() => setShowAddModal(false)}
+                  aria-label="Cerrar"
                   className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-parchment text-dust transition-colors"
                 >
-                  ×
+                  <X size={18} />
                 </button>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold text-dust uppercase tracking-wider ml-1">Concepto / Descripción</label>
-                  <input 
+                  <Input
                     type="text"
                     required
                     autoFocus
                     value={newExpense.description}
                     onChange={(e) => setNewExpense({...newExpense, description: e.target.value})}
-                    className="w-full bg-parchment/30 border border-mist rounded-xl py-3 px-4 text-sm outline-none focus:border-red-400 transition-colors"
                     placeholder="Ej. Pago de luz, Compra de café..."
                   />
                 </div>
@@ -301,38 +294,37 @@ export function Expenses({ expenses, onAddExpense, isLoading }: ExpensesProps) {
                   <div className="space-y-2">
                     <label className="text-[10px] font-bold text-dust uppercase tracking-wider ml-1">Monto ($)</label>
                     <div className="relative">
-                      <DollarSign size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-dust" />
-                      <input 
+                      <DollarSign size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-dust z-10" />
+                      <Input
                         type="number"
                         step="0.01"
                         required
                         value={newExpense.amount}
                         onChange={(e) => setNewExpense({...newExpense, amount: e.target.value})}
-                        className="w-full bg-parchment/30 border border-mist rounded-xl py-3 pl-10 pr-4 text-sm outline-none focus:border-red-400 transition-colors"
+                        className="pl-10"
                         placeholder="0.00"
                       />
                     </div>
                   </div>
                   <div className="space-y-2">
                     <label className="text-[10px] font-bold text-dust uppercase tracking-wider ml-1">Categoría</label>
-                    <select 
+                    <Select
                       value={newExpense.category}
                       onChange={(e) => setNewExpense({...newExpense, category: e.target.value})}
-                      className="w-full bg-parchment/30 border border-mist rounded-xl py-3 px-4 text-sm outline-none focus:border-red-400 transition-colors appearance-none"
                     >
                       {categories.map(cat => (
                         <option key={cat} value={cat}>{cat}</option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold text-dust uppercase tracking-wider ml-1">Notas Adicionales (Opcional)</label>
-                  <textarea 
+                  <TextArea
                     value={newExpense.notes}
                     onChange={(e) => setNewExpense({...newExpense, notes: e.target.value})}
-                    className="w-full bg-parchment/30 border border-mist rounded-xl py-3 px-4 text-sm outline-none focus:border-red-400 transition-colors h-24 resize-none"
+                    className="h-24"
                     placeholder="Detalles extras del gasto..."
                   />
                 </div>
@@ -345,11 +337,7 @@ export function Expenses({ expenses, onAddExpense, isLoading }: ExpensesProps) {
                   >
                     Cancelar
                   </button>
-                  <button 
-                    type="submit"
-                    disabled={isLoading}
-                    className="flex-[2] bg-espresso text-cream rounded-xl py-3.5 font-bold text-sm uppercase tracking-widest hover:bg-bark transition-all shadow-lg shadow-espresso/20 flex items-center justify-center gap-2 disabled:opacity-50"
-                  >
+                  <Button type="submit" disabled={isLoading} className="flex-[2] py-3.5">
                     {isLoading ? (
                       <div className="w-5 h-5 border-2 border-cream border-t-transparent rounded-full animate-spin" />
                     ) : (
@@ -358,13 +346,10 @@ export function Expenses({ expenses, onAddExpense, isLoading }: ExpensesProps) {
                         Guardar Gasto
                       </>
                     )}
-                  </button>
+                  </Button>
                 </div>
               </form>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      </Modal>
     </div>
   );
 }

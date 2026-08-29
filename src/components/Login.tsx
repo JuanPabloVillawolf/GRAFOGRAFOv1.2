@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { User, Lock, LogIn, Coffee } from 'lucide-react';
+import { business } from '../config/business';
+import { Button } from './ui/Button';
 
 interface LoginProps {
   onLogin: (username: string, password: string) => Promise<void>;
@@ -29,7 +31,7 @@ export function Login({ onLogin, isLoading, error }: LoginProps) {
             <Coffee size={32} className="text-gold" />
           </div>
           <div>
-            <h1 className="font-serif text-2xl">Grafógrafo</h1>
+            <h1 className="font-serif text-2xl">{business.name}</h1>
           </div>
         </div>
 
@@ -38,7 +40,7 @@ export function Login({ onLogin, isLoading, error }: LoginProps) {
             <motion.div 
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-xl text-xs font-medium text-center"
+              className="bg-negative/5 border border-negative/20 text-negative px-4 py-3 rounded-xl text-xs font-medium text-center"
             >
               {error}
             </motion.div>
@@ -76,11 +78,7 @@ export function Login({ onLogin, isLoading, error }: LoginProps) {
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full bg-espresso text-cream rounded-xl py-3.5 font-bold text-sm uppercase tracking-widest hover:bg-bark transition-all shadow-lg shadow-espresso/20 flex items-center justify-center gap-2 disabled:opacity-50"
-          >
+          <Button type="submit" disabled={isLoading} className="w-full py-3.5">
             {isLoading ? (
               <div className="w-5 h-5 border-2 border-cream border-t-transparent rounded-full animate-spin" />
             ) : (
@@ -89,7 +87,7 @@ export function Login({ onLogin, isLoading, error }: LoginProps) {
                 Iniciar Sesión
               </>
             )}
-          </button>
+          </Button>
         </form>
       </motion.div>
     </div>

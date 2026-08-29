@@ -1,14 +1,15 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { business } from "../config/business";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
 export function formatCurrency(amount: number) {
-  return new Intl.NumberFormat('es-MX', {
+  return new Intl.NumberFormat(business.locale, {
     style: 'currency',
-    currency: 'MXN',
+    currency: business.currency,
   }).format(amount);
 }
 
@@ -35,12 +36,13 @@ export function isSameDay(dateStr: string, targetDate: Date) {
          d.getFullYear() === targetDate.getFullYear();
 }
 
+// Devuelve la fecha "hoy" en la zona horaria del negocio (nombre histórico ...MX).
 export function getTodayMX() {
-  const tjDateStr = new Date().toLocaleString('es-MX', { 
-    timeZone: 'America/Tijuana',
-    day: '2-digit', 
-    month: '2-digit', 
-    year: 'numeric' 
+  const tjDateStr = new Date().toLocaleString(business.locale, {
+    timeZone: business.timezone,
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
   });
   const parts = tjDateStr.split(',')[0].split('/');
   if (parts.length === 3) {
@@ -50,8 +52,8 @@ export function getTodayMX() {
 }
 
 export function getCurrentDateTimeTJ() {
-  return new Date().toLocaleString('es-MX', {
-    timeZone: 'America/Tijuana',
+  return new Date().toLocaleString(business.locale, {
+    timeZone: business.timezone,
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',

@@ -1,8 +1,9 @@
 import { useState, useMemo } from 'react';
 import { Sale, Expense, CashLog } from '../types';
 import { formatCurrency, cn, parseESDate, getTodayMX } from '../lib/utils';
-import { Receipt, FileText, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
+import { Receipt, FileText, Search, X } from 'lucide-react';
 import { generateDailyReport } from '../lib/pdfGenerator';
+import { DayPager } from './ui/DayPager';
 
 interface SalesHistoryProps {
   sales: Sale[];
@@ -109,9 +110,9 @@ export function SalesHistory({ sales, expenses, cashLogs }: SalesHistoryProps) {
         </div>
         
         <div className="flex-1 overflow-auto bg-white">
-          <div className="min-w-full inline-block align-middle">
+          <div className="w-full">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm border-separate border-spacing-0">
+              <table className="w-full min-w-[720px] text-left text-sm border-separate border-spacing-0">
                 <thead className="bg-parchment/30 sticky top-0 z-10 backdrop-blur-md">
                   <tr>
                     <th className="px-6 py-4 font-bold text-espresso/70 uppercase tracking-widest text-[10px] border-b border-parchment/50">Hora</th>
@@ -201,41 +202,7 @@ export function SalesHistory({ sales, expenses, cashLogs }: SalesHistoryProps) {
         </div>
 
         <div className="px-8 py-6 border-t border-parchment bg-cream/10 flex flex-col items-center gap-6">
-          {/* Pagination Controls */}
-          {sortedDates.length > 1 && (
-            <div className="flex items-center gap-8">
-              <button 
-                onClick={() => setSelectedDayOffset(prev => Math.max(prev - 1, 0))}
-                disabled={selectedDayOffset === 0}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl hover:bg-espresso hover:text-cream text-espresso disabled:opacity-30 transition-all font-bold text-xs uppercase tracking-widest border border-parchment shadow-sm"
-              >
-                <ChevronLeft size={16} />
-                Siguiente
-              </button>
-              
-              <div className="flex gap-3">
-                {sortedDates.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setSelectedDayOffset(idx)}
-                    className={cn(
-                      "w-3 h-3 rounded-full transition-all border border-bark/20",
-                      selectedDayOffset === idx ? "bg-gold scale-125 border-gold ring-4 ring-gold/10" : "bg-dust/20 hover:bg-dust/40"
-                    )}
-                  />
-                ))}
-              </div>
-
-              <button 
-                onClick={() => setSelectedDayOffset(prev => Math.min(prev + 1, sortedDates.length - 1))}
-                disabled={selectedDayOffset === sortedDates.length - 1}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl hover:bg-espresso hover:text-cream text-espresso disabled:opacity-30 transition-all font-bold text-xs uppercase tracking-widest border border-parchment shadow-sm"
-              >
-                Anterior
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          )}
+          <DayPager offset={selectedDayOffset} count={sortedDates.length} onChange={setSelectedDayOffset} />
         </div>
       </div>
     </div>

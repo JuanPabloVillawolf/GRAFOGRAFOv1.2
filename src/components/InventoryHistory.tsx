@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { InventoryMovement } from '../types';
-import { History, ArrowUpRight, ArrowDownLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { History, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
 import { cn, parseESDate, getTodayMX } from '../lib/utils';
+import { DayPager } from './ui/DayPager';
 
 interface InventoryHistoryProps {
   movements: InventoryMovement[];
@@ -55,9 +56,9 @@ export function InventoryHistory({ movements }: InventoryHistoryProps) {
         </div>
         
         <div className="flex-1 overflow-auto bg-white">
-          <div className="min-w-full inline-block align-middle">
+          <div className="w-full">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm border-separate border-spacing-0">
+              <table className="w-full min-w-[720px] text-left text-sm border-separate border-spacing-0">
                 <thead className="bg-parchment/30 sticky top-0 z-10 backdrop-blur-md">
                   <tr>
                     <th className="px-6 py-4 font-bold text-espresso/70 uppercase tracking-widest text-[10px] border-b border-parchment/50">Hora</th>
@@ -82,8 +83,8 @@ export function InventoryHistory({ movements }: InventoryHistoryProps) {
                         <div className="flex items-center gap-2">
                           <div className={cn(
                             "w-6 h-6 rounded-lg flex items-center justify-center shrink-0",
-                            move.type.includes('Entrada') || move.type.includes('Alta') ? "bg-green-100 text-green-600" :
-                            move.type.includes('Salida') ? "bg-red-100 text-red-600" : "bg-parchment text-dust"
+                            move.type.includes('Entrada') || move.type.includes('Alta') ? "bg-positive/10 text-positive" :
+                            move.type.includes('Salida') ? "bg-negative/10 text-negative" : "bg-parchment text-dust"
                           )}>
                             {move.type.includes('Entrada') || move.type.includes('Alta') ? (
                               <ArrowUpRight size={14} />
@@ -95,8 +96,8 @@ export function InventoryHistory({ movements }: InventoryHistoryProps) {
                           </div>
                           <span className={cn(
                             "text-[10px] font-bold uppercase tracking-wider",
-                            move.type.includes('Entrada') || move.type.includes('Alta') ? "text-green-700" :
-                            move.type.includes('Salida') ? "text-red-700" : "text-dust"
+                            move.type.includes('Entrada') || move.type.includes('Alta') ? "text-positive" :
+                            move.type.includes('Salida') ? "text-negative" : "text-dust"
                           )}>
                             {move.type}
                           </span>
@@ -104,7 +105,7 @@ export function InventoryHistory({ movements }: InventoryHistoryProps) {
                       </td>
                       <td className={cn(
                         "px-6 py-4 text-center font-mono text-base font-bold whitespace-nowrap",
-                        move.quantity > 0 ? "text-green-600" : "text-red-500"
+                        move.quantity > 0 ? "text-positive" : "text-negative"
                       )}>
                         {move.quantity > 0 ? `+${move.quantity}` : move.quantity}
                       </td>
@@ -136,41 +137,7 @@ export function InventoryHistory({ movements }: InventoryHistoryProps) {
         </div>
 
         <div className="px-8 py-6 border-t border-parchment bg-cream/10 flex flex-col items-center gap-6">
-          {/* Pagination Controls */}
-          {sortedDates.length > 1 && (
-            <div className="flex items-center gap-8">
-              <button 
-                onClick={() => setSelectedDayOffset(prev => Math.max(prev - 1, 0))}
-                disabled={selectedDayOffset === 0}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl hover:bg-espresso hover:text-cream text-espresso disabled:opacity-30 transition-all font-bold text-xs uppercase tracking-widest border border-parchment shadow-sm"
-              >
-                <ChevronLeft size={16} />
-                Siguiente
-              </button>
-              
-              <div className="flex gap-3">
-                {sortedDates.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setSelectedDayOffset(idx)}
-                    className={cn(
-                      "w-3 h-3 rounded-full transition-all border border-bark/20",
-                      selectedDayOffset === idx ? "bg-gold scale-125 border-gold ring-4 ring-gold/10" : "bg-dust/20 hover:bg-dust/40"
-                    )}
-                  />
-                ))}
-              </div>
-
-              <button 
-                onClick={() => setSelectedDayOffset(prev => Math.min(prev + 1, sortedDates.length - 1))}
-                disabled={selectedDayOffset === sortedDates.length - 1}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl hover:bg-espresso hover:text-cream text-espresso disabled:opacity-30 transition-all font-bold text-xs uppercase tracking-widest border border-parchment shadow-sm"
-              >
-                Anterior
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          )}
+          <DayPager offset={selectedDayOffset} count={sortedDates.length} onChange={setSelectedDayOffset} />
         </div>
       </div>
     </div>

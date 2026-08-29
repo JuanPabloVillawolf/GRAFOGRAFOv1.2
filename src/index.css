@@ -16,6 +16,12 @@
   --color-gold: #D4A843;
   --color-mist: #D6CFC4;
 
+  /* Tokens semanticos de estado — usar en vez de los rojos/verdes de Tailwind */
+  --color-positive: #6B7B5E; /* sage — exito / positivo */
+  --color-negative: #C4622D; /* terra — error / alerta / stock crítico */
+  --color-warning: #D4A843;  /* gold — advertencia */
+  --color-surface: #FFFFFF;  /* superficie de cards (antes bg-white crudo) */
+
   --animate-spin-slow: spin 3s linear infinite;
 }
 

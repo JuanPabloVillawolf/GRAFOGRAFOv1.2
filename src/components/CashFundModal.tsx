@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Wallet, ArrowRight, Info } from 'lucide-react';
+import { Button } from './ui/Button';
 
 interface CashFundModalProps {
   onConfirm: (amount: number) => Promise<void>;
@@ -23,7 +24,7 @@ export function CashFundModal({ onConfirm, isLoading }: CashFundModalProps) {
       <motion.div 
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="max-w-md w-full bg-white rounded-3xl shadow-2xl border border-parchment overflow-hidden"
+        className="max-w-md w-full bg-white rounded-3xl shadow-2xl border border-parchment overflow-hidden max-h-[90vh] overflow-y-auto"
       >
         <div className="bg-gold p-8 text-espresso text-center space-y-2">
           <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto backdrop-blur-sm">
@@ -58,11 +59,7 @@ export function CashFundModal({ onConfirm, isLoading }: CashFundModalProps) {
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={isLoading || !amount}
-            className="w-full bg-espresso text-cream rounded-xl py-4 font-bold text-sm uppercase tracking-widest hover:bg-bark transition-all shadow-lg shadow-espresso/20 flex items-center justify-center gap-2 disabled:opacity-50"
-          >
+          <Button type="submit" disabled={isLoading || !amount} className="w-full py-4">
             {isLoading ? (
               <div className="w-5 h-5 border-2 border-cream border-t-transparent rounded-full animate-spin" />
             ) : (
@@ -71,7 +68,7 @@ export function CashFundModal({ onConfirm, isLoading }: CashFundModalProps) {
                 <ArrowRight size={18} />
               </>
             )}
-          </button>
+          </Button>
         </form>
       </motion.div>
     </div>

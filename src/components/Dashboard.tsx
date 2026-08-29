@@ -1,6 +1,9 @@
 import React from 'react';
 import { Sale, Product, Expense, CashLog } from '../types';
 import { formatCurrency, cn, parseESDate, isSameDay, getTodayMX } from '../lib/utils';
+import { business } from '../config/business';
+
+const LOW_STOCK_THRESHOLD = business.lowStockThreshold;
 import { 
   Library,
   TrendingUp, 
@@ -53,133 +56,21 @@ import {
   Area
 } from 'recharts';
 import { generateDailyReport } from '../lib/pdfGenerator';
+import { getCategoryStyle, getProductIcon } from '../config/categoryIcons';
 
-const ICON_MAP: Record<string, any> = {
-  'library': Library,
-  'librería': Library,
-  'book': BookOpen,
-  'books': BookOpen,
-  'libro': BookOpen,
-  'libros': BookOpen,
-  'coffee': Coffee,
-  'cafe': Coffee,
-  'café': Coffee,
-  'taza': Coffee,
-  'chai': Coffee,
-  'té': Coffee,
-  'te': Coffee,
-  'drink': GlassWater,
-  'drinks': GlassWater,
-  'bebida': GlassWater,
-  'bebidas': GlassWater,
-  'vaso': GlassWater,
-  'cup': GlassWater,
-  'copa': GlassWater,
-  'soda': CupSoda,
-  'refresco': CupSoda,
-  'popote': CupSoda,
-  'ice-cream': IceCream,
-  'icecream': IceCream,
-  'nieve': IceCream,
-  'helado': IceCream,
-  'postre': IceCream,
-  'shopping': ShoppingBag,
-  'bag': ShoppingBag,
-  'bolsa': ShoppingBag,
-  'merch': ShoppingBag,
-  'cookie': Cookie,
-  'cookies': Cookie,
-  'snack': Cookie,
-  'snacks': Cookie,
-  'panadería': Cookie,
-  'galleta': Cookie,
-  'bread': Cookie,
-  'pan': Cookie,
-  'food': Utensils,
-  'alimento': Utensils,
-  'alimentos': Utensils,
-  'comida': Utensils,
-  'plato': Utensils,
-  'utensils': Utensils,
-  'gift': Gift,
-  'regalo': Gift,
-  'regalos': Gift,
-  'bazar': ShoppingBag,
-  'detalle': Gift,
-  'ticket': Ticket,
-  'event': Ticket,
-  'evento': Ticket,
-  'bolete': Ticket,
-  'entrada': Ticket,
-  'wine': Wine,
-  'vino': Wine,
-  'vinos': Wine,
-  'alcohol': Wine,
-  'beer': Beer,
-  'cerveza': Beer,
-  'sparkles': Sparkles,
-  'otros': Sparkles,
-  'otro': Sparkles,
-  'estrella': Sparkles,
-};
-
-const CATEGORY_STYLES: Record<string, { icon: any, color: string, bg: string, border: string, text: string, hex: string }> = {
-  'Libros': { icon: Library, color: 'bg-dust/10', bg: 'bg-bark/5', border: 'border-bark/10', text: 'text-dust', hex: '#8B6F47' },
-  'Books': { icon: Library, color: 'bg-dust/10', bg: 'bg-bark/5', border: 'border-bark/10', text: 'text-dust', hex: '#8B6F47' },
-  'Librería': { icon: Library, color: 'bg-dust/10', bg: 'bg-bark/5', border: 'border-bark/10', text: 'text-dust', hex: '#8B6F47' },
-  'Café': { icon: Coffee, color: 'bg-dust/10', bg: 'bg-espresso/5', border: 'border-espresso/10', text: 'text-dust', hex: '#2C1A0E' },
-  'Coffee': { icon: Coffee, color: 'bg-dust/10', bg: 'bg-espresso/5', border: 'border-espresso/10', text: 'text-dust', hex: '#2C1A0E' },
-  'Bebidas': { icon: CupSoda, color: 'bg-dust/10', bg: 'bg-terra/5', border: 'border-terra/10', text: 'text-dust', hex: '#C4622D' },
-  'Drinks': { icon: CupSoda, color: 'bg-dust/10', bg: 'bg-terra/5', border: 'border-terra/10', text: 'text-dust', hex: '#C4622D' },
-  'Nieve': { icon: IceCream, color: 'bg-dust/10', bg: 'bg-sage/5', border: 'border-sage/10', text: 'text-dust', hex: '#6B7B5E' },
-  'Ice Cream': { icon: IceCream, color: 'bg-dust/10', bg: 'bg-sage/5', border: 'border-sage/10', text: 'text-dust', hex: '#6B7B5E' },
-  'Helados': { icon: IceCream, color: 'bg-dust/10', bg: 'bg-sage/5', border: 'border-sage/10', text: 'text-dust', hex: '#6B7B5E' },
-  'Snacks': { icon: Cookie, color: 'bg-dust/10', bg: 'bg-bark/5', border: 'border-bark/10', text: 'text-dust', hex: '#8B6F47' },
-  'Cookies': { icon: Cookie, color: 'bg-dust/10', bg: 'bg-bark/5', border: 'border-bark/10', text: 'text-dust', hex: '#8B6F47' },
-  'Alimentos': { icon: Utensils, color: 'bg-dust/10', bg: 'bg-terra/5', border: 'border-terra/10', text: 'text-dust', hex: '#C4622D' },
-  'Food': { icon: Utensils, color: 'bg-dust/10', bg: 'bg-terra/5', border: 'border-terra/10', text: 'text-dust', hex: '#C4622D' },
-  'Accesorios': { icon: ShoppingBag, color: 'bg-dust/10', bg: 'bg-dust/5', border: 'border-dust/10', text: 'text-dust', hex: '#9E8E7A' },
-  'Regalos': { icon: ShoppingBag, color: 'bg-dust/10', bg: 'bg-dust/5', border: 'border-dust/10', text: 'text-dust', hex: '#9E8E7A' },
-  'Gifts': { icon: ShoppingBag, color: 'bg-dust/10', bg: 'bg-dust/5', border: 'border-dust/10', text: 'text-dust', hex: '#9E8E7A' },
-  'Bazar': { icon: ShoppingBag, color: 'bg-dust/10', bg: 'bg-dust/5', border: 'border-dust/10', text: 'text-dust', hex: '#9E8E7A' },
-  'Eventos': { icon: Ticket, color: 'bg-dust/10', bg: 'bg-gold/5', border: 'border-gold/10', text: 'text-dust', hex: '#D4A843' },
-  'Events': { icon: Ticket, color: 'bg-dust/10', bg: 'bg-gold/5', border: 'border-gold/10', text: 'text-dust', hex: '#D4A843' },
-  'Vinos': { icon: Wine, color: 'bg-dust/10', bg: 'bg-terra/5', border: 'border-terra/10', text: 'text-dust', hex: '#C4622D' },
-  'Wine': { icon: Wine, color: 'bg-dust/10', bg: 'bg-terra/5', border: 'border-terra/10', text: 'text-dust', hex: '#C4622D' },
-  'Otros': { icon: Sparkles, color: 'bg-dust/10', bg: 'bg-dust/5', border: 'border-dust/10', text: 'text-dust', hex: '#9E8E7A' },
-  'Other': { icon: Sparkles, color: 'bg-dust/10', bg: 'bg-dust/5', border: 'border-dust/10', text: 'text-dust', hex: '#9E8E7A' },
-  'General': { icon: Receipt, color: 'bg-dust/10', bg: 'bg-dust/5', border: 'border-dust/10', text: 'text-dust', hex: '#9E8E7A' },
-  'Servicios': { icon: Zap, color: 'bg-dust/10', bg: 'bg-terra/5', border: 'border-terra/10', text: 'text-dust', hex: '#C4622D' },
-  'Comida': { icon: Utensils, color: 'bg-dust/10', bg: 'bg-terra/5', border: 'border-terra/10', text: 'text-dust', hex: '#C4622D' },
-  'Papelería': { icon: PenTool, color: 'bg-dust/10', bg: 'bg-sage/5', border: 'border-sage/10', text: 'text-dust', hex: '#6B7B5E' },
-  'Mantenimiento': { icon: Wrench, color: 'bg-dust/10', bg: 'bg-bark/5', border: 'border-bark/10', text: 'text-dust', hex: '#8B6F47' },
-};
 
 const EXPENSE_CATEGORY_STYLES: Record<string, { icon: any, hex: string }> = {
-  'General': { icon: Receipt, hex: '#A89F91' },
-  'Servicios': { icon: Zap, hex: '#3C2A21' },
-  'Comida': { icon: Utensils, hex: '#D27C5A' },
-  'Papelería': { icon: PenTool, hex: '#87986A' },
-  'Mantenimiento': { icon: Wrench, hex: '#634832' },
-  'Otros': { icon: Sparkles, hex: '#403d39' },
-  'Insumos': { icon: Library, hex: '#634832' },
-  'Limpieza': { icon: Sparkles, hex: '#A89F91' },
-  'Publicidad': { icon: Gift, hex: '#C5A059' }
+  'General': { icon: Receipt, hex: '#9E8E7A' },      // dust
+  'Servicios': { icon: Zap, hex: '#2C1A0E' },        // espresso
+  'Comida': { icon: Utensils, hex: '#C4622D' },      // terra
+  'Papelería': { icon: PenTool, hex: '#6B7B5E' },    // sage
+  'Mantenimiento': { icon: Wrench, hex: '#8B6F47' }, // bark
+  'Otros': { icon: Sparkles, hex: '#1A1A1A' },       // ink
+  'Insumos': { icon: Library, hex: '#8B6F47' },      // bark
+  'Limpieza': { icon: Sparkles, hex: '#9E8E7A' },    // dust
+  'Publicidad': { icon: Gift, hex: '#D4A843' }       // gold
 };
 
-const getCategoryStyle = (cat: string) => {
-  const normalized = cat.trim().toLowerCase();
-  const key = Object.keys(CATEGORY_STYLES).find(k => k.toLowerCase() === normalized);
-  return CATEGORY_STYLES[key || 'Otros'];
-};
-
-const getProductIcon = (iconName: string | undefined, category: string) => {
-  if (iconName) {
-    const normalized = iconName.trim().toLowerCase();
-    if (ICON_MAP[normalized]) return ICON_MAP[normalized];
-  }
-  return getCategoryStyle(category).icon;
-};
 
 interface DashboardProps {
   sales: Sale[];
@@ -228,7 +119,7 @@ export function Dashboard({ sales, products, expenses, cashLogs }: DashboardProp
     const outflow = te.reduce((acc, exp) => acc + exp.amount, 0);
     const balance = income - outflow;
     
-    const alerts = products.filter(p => p.stock < 5).length;
+    const alerts = products.filter(p => p.stock < LOW_STOCK_THRESHOLD).length;
     const transCount = ts.length;
 
     // Payment methods breakdown
@@ -510,38 +401,38 @@ export function Dashboard({ sales, products, expenses, cashLogs }: DashboardProp
                 <AreaChart data={timeFilter === 'today' ? hourlyData : trendData}>
                   <defs>
                     <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#C5A059" stopOpacity={0.2}/>
-                      <stop offset="95%" stopColor="#C5A059" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#D4A843" stopOpacity={0.2}/>
+                      <stop offset="95%" stopColor="#D4A843" stopOpacity={0}/>
                     </linearGradient>
                     <linearGradient id="colorExpense" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#D27C5A" stopOpacity={0.1}/>
-                      <stop offset="95%" stopColor="#D27C5A" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#C4622D" stopOpacity={0.1}/>
+                      <stop offset="95%" stopColor="#C4622D" stopOpacity={0}/>
                     </linearGradient>
                     <linearGradient id="colorTrans" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#2C1A0E" stopOpacity={0.2}/>
                       <stop offset="95%" stopColor="#2C1A0E" stopOpacity={0}/>
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1EAD7" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EDE6D9" />
                   <XAxis 
                     dataKey="name" 
                     axisLine={false} 
                     tickLine={false} 
-                    tick={{ fill: '#A89F91', fontSize: 10, fontWeight: 600 }}
+                    tick={{ fill: '#9E8E7A', fontSize: 10, fontWeight: 600 }}
                     dy={10}
                   />
                   <YAxis 
                     axisLine={false} 
                     tickLine={false} 
-                    tick={{ fill: '#A89F91', fontSize: 10, fontWeight: 600 }}
+                    tick={{ fill: '#9E8E7A', fontSize: 10, fontWeight: 600 }}
                     tickFormatter={(val) => metricView === 'money' ? `$${val}` : val}
                   />
                   <Tooltip 
-                    cursor={{ stroke: metricView === 'money' ? '#C5A059' : '#2C1A0E', strokeWidth: 1 }}
+                    cursor={{ stroke: metricView === 'money' ? '#D4A843' : '#2C1A0E', strokeWidth: 1 }}
                     contentStyle={{ 
                       backgroundColor: '#fff', 
                       borderRadius: '20px', 
-                      border: '1px solid #F1EAD7',
+                      border: '1px solid #EDE6D9',
                       boxShadow: '0 10px 25px -5px rgb(60 42 33 / 0.1)',
                       fontSize: '11px',
                       padding: '12px 16px'
@@ -556,7 +447,7 @@ export function Dashboard({ sales, products, expenses, cashLogs }: DashboardProp
                       <Area 
                         type="monotone" 
                         dataKey="ventas" 
-                        stroke="#C5A059" 
+                        stroke="#D4A843" 
                         strokeWidth={4} 
                         fillOpacity={1} 
                         fill="url(#colorIncome)"
@@ -565,7 +456,7 @@ export function Dashboard({ sales, products, expenses, cashLogs }: DashboardProp
                       <Area 
                         type="monotone" 
                         dataKey="gastos" 
-                        stroke="#D27C5A" 
+                        stroke="#C4622D" 
                         strokeWidth={2} 
                         strokeDasharray="4 4" 
                         fillOpacity={1} 
@@ -668,7 +559,7 @@ export function Dashboard({ sales, products, expenses, cashLogs }: DashboardProp
                         <div className="flex items-center gap-2">
                           <div 
                             className="w-2.5 h-2.5 rounded-full" 
-                            style={{ backgroundColor: EXPENSE_CATEGORY_STYLES[cat.name]?.hex || '#5c544e' }} 
+                            style={{ backgroundColor: EXPENSE_CATEGORY_STYLES[cat.name]?.hex || '#9E8E7A' }} 
                           />
                           <span className="text-xs text-dust font-medium group-hover:text-espresso transition-colors">{cat.name}</span>
                         </div>
@@ -696,16 +587,16 @@ export function Dashboard({ sales, products, expenses, cashLogs }: DashboardProp
             </div>
 
             {/* Right side: Chart Area */}
-            <div className="flex-1 flex items-center justify-center min-h-[220px]">
+            <div className="flex-1 flex items-center justify-center h-[240px]">
               <ResponsiveContainer width="100%" height="100%">
                 {expenseChartType === 'bar' ? (
                   <BarChart data={expenseChartData} margin={{ left: -15, right: 10, top: 10, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1EAD7" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 9, fill: '#8E9299' }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 9, fill: '#8E9299' }} tickFormatter={(val) => `$${val}`} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EDE6D9" />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 9, fill: '#9E8E7A' }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 9, fill: '#9E8E7A' }} tickFormatter={(val) => `$${val}`} />
                     <Bar dataKey="amount" radius={[4, 4, 0, 0]} barSize={28}>
                       {expenseChartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={EXPENSE_CATEGORY_STYLES[entry.name]?.hex || '#5c544e'} />
+                        <Cell key={`cell-${index}`} fill={EXPENSE_CATEGORY_STYLES[entry.name]?.hex || '#9E8E7A'} />
                       ))}
                     </Bar>
                     <Tooltip formatter={(val: number) => [`$${val.toFixed(2)}`, 'Gasto']} cursor={{ fill: 'rgba(92, 84, 78, 0.05)' }} />
@@ -714,7 +605,7 @@ export function Dashboard({ sales, products, expenses, cashLogs }: DashboardProp
                   <PieChart>
                     <Pie data={expenseChartData} cx="50%" cy="50%" innerRadius={55} outerRadius={75} paddingAngle={5} dataKey="amount">
                       {expenseChartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={EXPENSE_CATEGORY_STYLES[entry.name]?.hex || '#5c544e'} />
+                        <Cell key={`cell-${index}`} fill={EXPENSE_CATEGORY_STYLES[entry.name]?.hex || '#9E8E7A'} />
                       ))}
                     </Pie>
                     <Tooltip formatter={(val: number) => [`$${val.toFixed(2)}`, 'Gasto']} />
@@ -736,7 +627,7 @@ export function Dashboard({ sales, products, expenses, cashLogs }: DashboardProp
               </div>
               <span className="px-2 py-0.5 bg-parchment rounded text-[10px] font-bold text-dust uppercase">{todaySales.length} hoy</span>
             </div>
-            <div className="p-4 space-y-3 overflow-y-auto overflow-x-hidden flex-1 scrollbar-hide">
+            <div className="p-4 space-y-3 overflow-y-auto overflow-x-hidden flex-1 no-scrollbar">
               <AnimatePresence>
                 {todaySales.map((sale, index) => {
                   const product = products.find(p => p.name === sale.productName);
@@ -807,24 +698,24 @@ export function Dashboard({ sales, products, expenses, cashLogs }: DashboardProp
           </div>
 
           {/* Stock Alerts Bento */}
-          <div className="bg-red-50 rounded-3xl border border-red-100 p-6">
+          <div className="bg-negative/5 rounded-3xl border border-negative/20 p-6">
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2 text-red-600">
+              <div className="flex items-center gap-2 text-negative">
                 <AlertCircle size={18} />
                 <h4 className="text-[11px] font-black uppercase tracking-widest">Stock Crítico</h4>
               </div>
-              <div className="px-2 py-0.5 bg-red-100 text-red-600 rounded text-[10px] font-bold">
-                {products.filter(p => p.stock < 5).length}
+              <div className="px-2 py-0.5 bg-negative/10 text-negative rounded text-[10px] font-bold">
+                {products.filter(p => p.stock < LOW_STOCK_THRESHOLD).length}
               </div>
             </div>
             <div className="space-y-3">
-              {products.filter(p => p.stock < 5).slice(0, 3).map(p => (
-                <div key={p.id} className="bg-white p-3 rounded-2xl border border-red-100 shadow-sm flex items-center justify-between group hover:border-red-300 transition-colors">
+              {products.filter(p => p.stock < LOW_STOCK_THRESHOLD).slice(0, 3).map(p => (
+                <div key={p.id} className="bg-surface p-3 rounded-2xl border border-negative/20 shadow-sm flex items-center justify-between group hover:border-negative/40 transition-colors">
                   <span className="text-[11px] font-bold text-ink truncate pr-2">{p.name}</span>
-                  <span className="px-2 py-1 bg-red-50 text-red-700 rounded-lg text-[10px] font-black">{p.stock}</span>
+                  <span className="px-2 py-1 bg-negative/10 text-negative rounded-lg text-[10px] font-black">{p.stock}</span>
                 </div>
               ))}
-              {products.filter(p => p.stock < 5).length === 0 && (
+              {products.filter(p => p.stock < LOW_STOCK_THRESHOLD).length === 0 && (
                 <div className="flex flex-col items-center justify-center py-4 text-sage opacity-50">
                    <Sparkles size={24} className="mb-2" />
                    <p className="text-[10px] font-bold uppercase tracking-tighter">Todo en orden</p>
@@ -857,7 +748,7 @@ export function Dashboard({ sales, products, expenses, cashLogs }: DashboardProp
               ))}
             </div>
           </div>
-          <div className="flex-1 flex items-center justify-center min-h-[160px]">
+          <div className="flex-1 flex items-center justify-center h-[200px]">
              <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie data={categoryChartData} cx="50%" cy="50%" innerRadius={50} outerRadius={70} paddingAngle={4} dataKey="value">
@@ -889,7 +780,7 @@ export function Dashboard({ sales, products, expenses, cashLogs }: DashboardProp
                         <span className="text-espresso font-black">{formatCurrency(total)}</span>
                       </div>
                       <div className="h-2 w-full bg-parchment rounded-full overflow-hidden shadow-inner border border-mist/20">
-                        <motion.div initial={{ width: 0 }} animate={{ width: `${percentage}%` }} className={cn("h-full rounded-full", method.includes('Efectivo') ? 'bg-gold' : method.includes('Tarjeta') ? 'bg-[#5c6bc0]' : 'bg-sage')} />
+                        <motion.div initial={{ width: 0 }} animate={{ width: `${percentage}%` }} className={cn("h-full rounded-full", method.includes('Efectivo') ? 'bg-gold' : method.includes('Tarjeta') ? 'bg-[#8B6F47]' : 'bg-sage')} />
                       </div>
                     </div>
                   );
